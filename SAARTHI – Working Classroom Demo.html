@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAARTHI – Working Classroom Demo</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#EEF2EF;--card:#fff;--ink:#14231C;--mute:#5B6B63;--line:#CBD6CF;--green:#1F6B4F;--amber:#E0A100;--red:#B3261E;--sms-in:#E3EFE8;--sms-out:#FFF3CC;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F1A15;--card:#17261F;--ink:#E6F0EA;--mute:#9BB0A5;--line:#2B3F35;--green:#4FB88C;--amber:#F2B93B;--red:#FF8A80;--sms-in:#1F3329;--sms-out:#3A3115;--on:#0F1A15}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1A15;--card:#17261F;--ink:#E6F0EA;--mute:#9BB0A5;--line:#2B3F35;--green:#4FB88C;--amber:#F2B93B;--red:#FF8A80;--sms-in:#1F3329;--sms-out:#3A3115;--on:#0F1A15}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Trebuchet MS",system-ui,sans-serif}
+header{padding:18px 16px 6px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:26px;letter-spacing:-.3px}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+main{max-width:1100px;margin:auto;padding:10px 16px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:16px;margin:0 0 8px}
+.mono{font-family:"Courier New",monospace}
+select,input,button{font:inherit;color:inherit}
+select,input{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 10px}
+button.go{background:var(--green);color:var(--on);border-color:var(--green);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.screen{background:var(--bg);border:2px solid var(--ink);border-radius:8px;height:260px;overflow:auto;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.m{max-width:88%;padding:6px 9px;border-radius:8px;font-family:"Courier New",monospace;font-size:13px;white-space:pre-wrap}
+.m.out{align-self:flex-end;background:var(--sms-out)}.m.in{align-self:flex-start;background:var(--sms-in)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.row input{flex:1;min-width:0}
+.hint{color:var(--mute);font-size:13px}
+.route{display:flex;align-items:flex-start;overflow-x:auto;padding:6px 0 4px}
+.stop{flex:1;min-width:84px;text-align:center;position:relative;font-size:13px}
+.stop:before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:4px;background:var(--line)}
+.stop:first-child:before{display:none}
+.stop.done:before{background:var(--green)}
+.dot{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;background:var(--card);border:3px solid var(--line)}
+.stop.done .dot{background:var(--green);border-color:var(--green)}
+.stop.here .dot{background:var(--amber);border-color:var(--amber)}
+.stop b{display:block}
+.banner{padding:10px 12px;border-radius:8px;margin:8px 0;font-weight:700;border:1px solid var(--line)}
+.banner.ok{border-color:var(--green)}.banner.warn{border-color:var(--amber)}.banner.bad{border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.wrap{overflow-x:auto}
+.tag{padding:1px 7px;border-radius:10px;border:1px solid var(--line);font-size:12px}
+.tag.verified{border-color:var(--green);color:var(--green)}.tag.pending{border-color:var(--amber)}.tag.rejected{border-color:var(--red);color:var(--red)}
+ol{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+</style></head><body>
+<header>
+<h1>SAARTHI: village bus status</h1>
+<p>A working classroom simulation. Five phones talk to one server that runs the real rules: join, report, verify, estimate, alert. No GPS and no internet are needed by the phones. A real rollout would replace this screen with an SMS gateway number.</p>
+</header>
+<main>
+<section class="card" aria-label="Phone">
+<h2>Phone</h2>
+<label for="who" class="hint">Choose whose phone you are holding</label>
+<select id="who"></select>
+<div class="screen" id="screen" aria-live="polite"></div>
+<div class="row"><input id="txt" placeholder="Type an SMS, for example STATUS ORV" aria-label="SMS text"><button class="go" id="send">Send SMS</button></div>
+<div class="hint">Quick texts</div>
+<div class="row" id="chips"></div>
+<div class="hint">Missed call to a stop line (no typing)</div>
+<div class="row" id="calls"></div>
+</section>
+<div style="display:grid;gap:14px;align-content:start;min-width:0">
+<section class="card" aria-label="Bus board">
+<h2>Bus 101: Kurnool to Nandyal</h2>
+<div class="row" style="justify-content:space-between;align-items:center"><span>Server clock: <b id="clock" class="mono"></b></span>
+<span class="row" style="margin:0"><button id="t5">+5 min</button><button id="t30">+30 min</button><button id="rst">Reset demo</button></span></div>
+<div class="route" id="route"></div>
+<div class="banner" id="banner"></div>
+</section>
+<section class="card" aria-label="Class demo script">
+<h2>Demo script for class</h2>
+<ol>
+<li>Villager A: send <span class="mono">STATUS ORV</span>. There is no live report, so you get the timetable and a “not live” warning.</li>
+<li>Conductor: give a missed call to KLR. It is verified at once.</li>
+<li>Villager A: send <span class="mono">STATUS ORV</span> again. A live estimate appears, and Villager A also gets an alert SMS.</li>
+<li>Unknown number: report <span class="mono">BUS 101 NDL</span>. Too fast, so it is rejected.</li>
+<li>Unknown number: report <span class="mono">BUS 101 PNM</span>, then Villager B reports the same. Two people agree, so it is confirmed.</li>
+<li>Press +30 min, then check status. The bus is marked delayed, not shown as live.</li>
+<li>Conductor: send <span class="mono">BUS 101 DELAY 60</span>. Waiting villagers are alerted.</li>
+</ol>
+</section>
+<section class="card" aria-label="Server log">
+<h2>Server: reports</h2>
+<div class="wrap"><table><thead><tr><th>Time</th><th>From</th><th>Stop</th><th>Result</th></tr></thead><tbody id="rep"></tbody></table></div>
+<h2 style="margin-top:12px">Server: reliability scores</h2>
+<div class="wrap"><table><thead><tr><th>Phone</th><th>Role</th><th>Joined stop</th><th>Score</th></tr></thead><tbody id="usr"></tbody></table></div>
+</section>
+</div>
+</main>
+<script>
+const STOPS=[["KNL","Kurnool",0],["KLR","Kalluru",15],["ORV","Orvakal",30],["PNM","Panyam",50],["GDV","Gadivemula",65],["NDL","Nandyal",85]];
+const START=480,idx=c=>STOPS.findIndex(s=>s[0]===c),nm=c=>STOPS[idx(c)][1];
+const pad=n=>String(n).padStart(2,"0"),fmt=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const U0=()=>({
+ "98480 00001":{label:"Conductor",role:"conductor",stop:null,score:10},
+ "98480 00002":{label:"Villager A",role:"passenger",stop:"ORV",score:2},
+ "98480 00003":{label:"Villager B",role:"passenger",stop:"NDL",score:2},
+ "98480 00004":{label:"Volunteer (shopkeeper)",role:"volunteer",stop:"PNM",score:6},
+ "98480 00009":{label:"Unknown number",role:"passenger",stop:null,score:0}});
+let now,bus,reports,users,msgs,rid;
+function reset(){now=START;bus={li:-1,lt:0,delay:0};reports=[];users=U0();msgs={};rid=0;Object.keys(users).forEach(n=>msgs[n]=[]);draw()}
+const say=(n,t)=>{msgs[n].push({d:"in",t})};
+function alertDown(msg){Object.entries(users).forEach(([n,u])=>{if(u.stop&&idx(u.stop)>bus.li&&u.role==="passenger"){say(n,msg(u.stop))}})}
+function verify(r,silent){r.status="verified";r.prev={...bus};bus={li:idx(r.stop),lt:now,delay:0};users[r.from].score+=1;
+ if(!silent)alertDown(s=>{const e=now+STOPS[idx(s)][2]-STOPS[bus.li][2];return`SAARTHI: Bus 101 left ${nm(r.stop)} at ${fmt(now)}. Expected at ${nm(s)} about ${fmt(e)}.`})}
+function report(n,code){
+ const u=users[n],i=idx(code);if(i<0)return"Unknown stop. Stops: "+STOPS.map(s=>s[0]).join(", ");
+ if(reports.filter(r=>r.from===n&&now-r.t<=10).length>=5)return"Too many reports from this number. Please wait.";
+ const add=(st,why)=>{const r={id:++rid,t:now,from:n,stop:code,status:st,why};reports.push(r);return r};
+ if(bus.li>=0){
+  if(i===bus.li){return`Already recorded: bus 101 at ${nm(code)} at ${fmt(bus.lt)}.`}
+  if(i<bus.li){return`Ignored: bus is already reported beyond ${nm(code)}.`}
+  const need=STOPS[i][2]-STOPS[bus.li][2],el=now-bus.lt;
+  if(el<need*0.4){add("rejected","Too fast");u.score=Math.max(0,u.score-2);return`Rejected: the bus cannot reach ${nm(code)} in ${el} min. Check the stop code.`}}
+ const r=add("pending","");
+ if(u.role!=="passenger"){verify(r);r.why="Trusted reporter";return`Thank you. Verified: bus 101 at ${nm(code)}.`}
+ const o=reports.find(x=>x.status==="pending"&&x.stop===code&&x.from!==n&&x.id!==r.id&&now-x.t<=10);
+ if(o){verify(o,true);verify(r);o.why=r.why="Two reports agree";return`Confirmed by two people: bus 101 at ${nm(code)}.`}
+ r.why="Waiting for a second report";return`Report received for ${nm(code)}. Waiting for a second person to confirm.`}
+function status(n,code){
+ const i=idx(code);if(i<0)return"Send STATUS and a stop code, for example STATUS ORV. Stops: "+STOPS.map(s=>s[0]).join(", ");
+ if(bus.li<0||now-bus.lt>45)return`No live report yet. Timetable: bus 101 is scheduled at ${nm(code)} around ${fmt(START+STOPS[i][2])}. This is not live.`;
+ const age=now-bus.lt,last=STOPS[bus.li][1];
+ if(i<=bus.li)return`Bus 101 has already passed ${nm(code)}. Last seen at ${last} ${age} min ago.`;
+ const eta=bus.lt+STOPS[i][2]-STOPS[bus.li][2]+bus.delay;
+ if(eta<now)return`Delayed. Last seen at ${last} ${age} min ago and no update since. The expected time has passed.`;
+ return`Bus 101 last seen at ${last} ${age} min ago. Expected at ${nm(code)} about ${fmt(eta)} (in ${eta-now} min).`}
+function handle(n,text){
+ const t=text.trim().toUpperCase().split(/\s+/),u=users[n],c=t[0];
+ if(c==="JOIN"){if(idx(t[1])<0)return"Unknown stop. Stops: "+STOPS.map(s=>s[0]).join(", ");u.stop=t[1];return`Joined. You will get alerts for ${nm(t[1])}.`}
+ if(c==="BUS"&&t[1]==="101"&&t[2]==="DELAY"){const d=parseInt(t[3]);if(!d||u.role==="passenger")return"Only the conductor or a volunteer can report a delay.";
+  bus.delay=d;if(bus.li>=0)alertDown(s=>`SAARTHI: Bus 101 is delayed about ${d} min. Please wait at ${nm(s)}.`);return`Delay of ${d} min recorded. Waiting villages are alerted.`}
+ if(c==="BUS"&&t[1]==="101"&&t[2])return report(n,t[2]);
+ if(c==="STATUS")return status(n,t[1]||u.stop);
+ if(c==="NOBUS"&&t[2]){const r=[...reports].reverse().find(x=>x.stop===t[2]&&x.status==="verified"&&users[x.from].role==="passenger"&&now-x.t<=15);
+  if(r){r.status="rejected";r.why="Corrected by NOBUS";bus=r.prev;return`Thanks. The report at ${nm(t[2])} was withdrawn.`}return"Noted. A trusted report stands, so no change was made."}
+ return"Commands: JOIN KLR | BUS 101 KLR | STATUS ORV | BUS 101 DELAY 60 | NOBUS 101 ORV"}
+function sms(n,text){if(!text.trim())return;msgs[n].push({d:"out",t:text});say(n,handle(n,text));draw()}
+function call(n,code){msgs[n].push({d:"out",t:"Missed call to "+code+" line"});say(n,report(n,code));draw()}
+const $=id=>document.getElementById(id);
+function draw(){
+ const w=$("who"),cur=w.value||"98480 00001";
+ w.innerHTML=Object.entries(users).map(([n,u])=>`<option value="${n}"${n===cur?" selected":""}>${u.label} (${n})</option>`).join("");
+ const m=msgs[w.value]||[];$("screen").innerHTML=m.length?m.map(x=>`<div class="m ${x.d}">${x.t.replace(/</g,"&lt;")}</div>`).join(""):'<span class="hint">No messages yet. Send an SMS or give a missed call.</span>';
+ $("screen").scrollTop=1e5;
+ $("clock").textContent=fmt(now);
+ $("route").innerHTML=STOPS.map((s,i)=>`<div class="stop ${i<bus.li?"done":""} ${i===bus.li?"here":""}"><div class="dot"></div><b>${s[0]}</b>${s[1]}</div>`).join("");
+ const b=$("banner");
+ if(bus.li<0){b.className="banner";b.textContent="No report yet. Passengers see the timetable only."}
+ else{const age=now-bus.lt,next=bus.li<5?STOPS[bus.li+1]:null,eta=next?bus.lt+next[2]-STOPS[bus.li][2]+bus.delay:0;
+  if(age>45){b.className="banner bad";b.textContent="Report too old. Showing the timetable, not live."}
+  else if(next&&eta<now){b.className="banner warn";b.textContent=`Delayed. Last seen at ${STOPS[bus.li][1]} ${age} min ago. No update since.`}
+  else{b.className="banner ok";b.textContent=`Last seen at ${STOPS[bus.li][1]} ${age} min ago.`+(bus.delay?` Delay ${bus.delay} min.`:"")}}
+ $("rep").innerHTML=reports.length?[...reports].reverse().map(r=>`<tr><td>${fmt(r.t)}</td><td>${users[r.from].label}</td><td>${r.stop}</td><td><span class="tag ${r.status}">${r.status}</span> ${r.why||""}</td></tr>`).join(""):'<tr><td colspan="4" class="hint">No reports yet.</td></tr>';
+ $("usr").innerHTML=Object.entries(users).map(([n,u])=>`<tr><td>${u.label}</td><td>${u.role}</td><td>${u.stop||"none"}</td><td>${u.score}</td></tr>`).join("")}
+$("chips").innerHTML=["JOIN KLR","BUS 101 KLR","BUS 101 PNM","BUS 101 NDL","STATUS","STATUS ORV","BUS 101 DELAY 60","NOBUS 101 PNM"].map(t=>`<button data-t="${t}">${t}</button>`).join("");
+$("calls").innerHTML=STOPS.map(s=>`<button data-c="${s[0]}">${s[0]}</button>`).join("");
+$("chips").onclick=e=>{if(e.target.dataset.t)$("txt").value=e.target.dataset.t;$("txt").focus()};
+$("calls").onclick=e=>{if(e.target.dataset.c)call($("who").value,e.target.dataset.c)};
+$("send").onclick=()=>{sms($("who").value,$("txt").value);$("txt").value=""};
+$("txt").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
+$("who").onchange=draw;
+$("t5").onclick=()=>{now+=5;draw()};$("t30").onclick=()=>{now+=30;draw()};$("rst").onclick=reset;
+reset();
+</script></body></html>
