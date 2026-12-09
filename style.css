@@ -1,0 +1,10 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6f3ea;color:#1d2a1f}
+header{background:#1f5132;color:#fff;padding:14px 16px}header h1{margin:0;font-size:1.4rem;letter-spacing:.1em}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.85}main{max-width:760px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+h2{font-size:1rem;margin:0 0 8px}select,input,button{font-size:1rem;padding:8px;border:1px solid #c9c2ad;border-radius:6px}
+select{width:100%;margin:6px 0}form{display:flex;gap:6px;flex-wrap:wrap}input{flex:1;min-width:140px}
+button{background:#e08a1e;color:#fff;border:0;cursor:pointer}#map{height:300px;border-radius:8px}
+#eta div{padding:8px 0;border-bottom:1px solid #eee;font-size:1.05rem}.hint{font-size:.85rem;color:#666}
+#log{list-style:none;padding:0;margin:0;font-size:.9rem}#log li{padding:4px 0;border-bottom:1px solid #f0f0f0}
+.verified{color:#1f7a3a}.pending{color:#b67200}.rejected{color:#b3261e}

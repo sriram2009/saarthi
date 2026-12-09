@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAARTHI – Village bus status</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><h1>SAARTHI</h1><p>Where is my bus? Reported by passengers and crew. No GPS.</p></header>
+<main>
+  <section class="card">
+    <label for="stop">My stop</label>
+    <select id="stop"></select>
+    <div id="eta"></div>
+  </section>
+  <section class="card"><div id="map"></div></section>
+  <section class="card">
+    <h2>Try it (simulated SMS)</h2>
+    <form id="sms"><input id="from" placeholder="Your phone" value="+919111111111">
+      <input id="text" placeholder="BUS 101 RMP"><button>Send</button></form>
+    <p id="reply"></p>
+    <p class="hint">Commands: JOIN &lt;STOP&gt; · BUS &lt;bus&gt; &lt;STOP&gt; · STATUS &lt;STOP&gt;</p>
+  </section>
+  <section class="card"><h2>Recent reports</h2><ul id="log"></ul></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
